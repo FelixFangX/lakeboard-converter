@@ -1,0 +1,53 @@
+name: Publish (OIDC)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      publish_npm:
+        description: "Publish package to npm via OIDC Trusted Publishing"
+        type: boolean
+        default: false
+      publish_mcp:
+        description: "Publish server.json to Official MCP Registry via GitHub OIDC"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'release' || inputs.publish_npm
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - name: Build & test before npm publish
+        if: github.event_name == 'release' || inputs.publish_npm
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+          npm run build
+
+      - name: Publish to npm (OIDC Trusted Publishing — no token / no 2FA)
+        if: github.event_name == 'release' || inputs.publish_npm
+        run: |
+          npm install -g npm@latest
+          npm publish --provenance --access public
+
+      - name: Publish to Official MCP Registry (GitHub OIDC)
+        if: github.event_name == 'release' || inputs.publish_mcp
+        run: |
+          curl -fsSL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar -xz mcp-publisher
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher publish
