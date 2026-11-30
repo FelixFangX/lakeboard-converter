@@ -4,6 +4,7 @@ Universal mind maps your agents can actually read — convert **9 formats** (XMi
 
 [![npm](https://img.shields.io/npm/v/lakeboard-converter)](https://www.npmjs.com/package/lakeboard-converter)
 [![license](https://img.shields.io/github/license/FelixFangX/lakeboard-converter)](./LICENSE)
+[![Glama MCP server](https://glama.ai/mcp/servers/FelixFangX/lakeboard-converter/badges/score.svg)](https://glama.ai/mcp/servers/FelixFangX/lakeboard-converter)
 
 English | [简体中文](./README.zh-CN.md)
 
